@@ -237,6 +237,31 @@ describe('functions domain', () => {
           'only blank group names',
         ).to.equal(null);
       });
+
+      it('skips malformed group entries without throwing when valid groups follow', () => {
+        const malformedEntries = [
+          null,
+          undefined,
+          42,
+          'hotline',
+          {},
+          { id: '1' },
+          { id: '1', name: null },
+          { id: '1', name: 42 },
+        ];
+        const groups = [...malformedEntries, { id: 'valid', name: 'Hotline' }] as unknown as GroupInterfaces.Group[];
+
+        expect(
+          parseTextBotCommand('txt hotline hi', groups),
+          'malformed group entries must be ignored so the valid group still matches',
+        ).to.deep.equal({ groupId: 'valid', messageToSend: 'hi' });
+      });
+
+      it('returns null when every group entry is malformed', () => {
+        const groups = [null, undefined, 42, 'hotline', {}, { id: '1' }, { id: '2', name: 42 }] as unknown as GroupInterfaces.Group[];
+
+        expect(parseTextBotCommand('txt hotline hi', groups), 'no usable group names').to.equal(null);
+      });
     });
   });
 });
