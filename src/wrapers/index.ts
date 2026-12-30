@@ -1,0 +1,1 @@
+export { parsedTxtOutput } from "./wrapers.parsedTxtOutput";
